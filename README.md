@@ -2,6 +2,8 @@
 
 Standalone **React 19 + Vite** web interface for **TariffFlow AI v4**, featuring the landing page, login page (demo credentials + Firebase Google Sign-In), multi-turn customs classification chat with document uploads, and an interactive Indian Customs Duty Calculator.
 
+![TariffFlow AI Frontend Preview](./docs/tariffflow-ui-preview.jpg)
+
 ---
 
 ## Prerequisites

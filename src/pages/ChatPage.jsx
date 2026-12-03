@@ -132,16 +132,6 @@ function ChatPage({ user, authToken, onLogout }) {
     }
   }
 
-  const handleModeChange = (nextMode) => {
-    if (isSending) return
-    setEngineMode(nextMode)
-    if (activeConversationId) {
-      setConversations((prev) =>
-        prev.map((c) => (c.id === activeConversationId ? { ...c, engineMode: nextMode } : c))
-      )
-    }
-  }
-
   const handleStartRename = (e, conv) => {
     e.stopPropagation()
     setEditingConvId(conv.id)
@@ -580,27 +570,6 @@ function ChatPage({ user, authToken, onLogout }) {
             </div>
           </div>
           <div className="chat-header-actions">
-            <div className="engine-mode-toggle" role="group" aria-label="Engine mode selector">
-              <button
-                type="button"
-                className={`engine-mode-btn ${engineMode === 'agent' ? 'active' : ''}`}
-                onClick={() => handleModeChange('agent')}
-                title={CHAT_COPY.agentModeHint}
-                disabled={isSending}
-              >
-                {CHAT_COPY.agentModeLabel}
-              </button>
-              <button
-                type="button"
-                className={`engine-mode-btn ${engineMode === 'rag' ? 'active' : ''}`}
-                onClick={() => handleModeChange('rag')}
-                title={CHAT_COPY.ragModeHint}
-                disabled={isSending}
-              >
-                {CHAT_COPY.ragModeLabel}
-              </button>
-            </div>
-
             <button
               type="button"
               className="secondary-button small-button header-calc-btn"

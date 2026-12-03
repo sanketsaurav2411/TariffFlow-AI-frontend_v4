@@ -887,16 +887,25 @@
    Full-Screen Scientific Chat Workspace (Collapsible Sidebar & Floating Pill)
    -------------------------------------------------------------------------- */
 .chat-layout {
+  position: fixed;
+  inset: 0;
   display: flex;
-  min-height: 100vh;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   background: var(--bg-canvas);
-  position: relative;
   overflow: hidden;
+}
+
+.sidebar-backdrop {
+  display: none;
 }
 
 /* Collapsible Left Sidebar */
 .chat-sidebar {
   width: 320px;
+  height: 100%;
+  max-height: 100%;
   flex-shrink: 0;
   border-right: 1px solid var(--border-hairline);
   background: var(--bg-glass);
@@ -906,6 +915,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  overflow: hidden;
   transition: margin-left 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
   z-index: 40;
 }
@@ -921,6 +931,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 /* Hide / Collapse Sidebar Button on top right of left sidebar */
@@ -954,6 +965,7 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--border-hairline);
+  flex-shrink: 0;
 }
 
 .avatar {
@@ -1006,6 +1018,7 @@
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
+  flex-shrink: 0;
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1021,6 +1034,7 @@
   flex-direction: column;
   gap: 18px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   min-height: 0;
   padding-right: 4px;
 }
@@ -1154,24 +1168,28 @@
 .sidebar-footer {
   padding-top: 12px;
   border-top: 1px solid var(--border-hairline);
+  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
-   Chat Main Panel with Sticky Header & Floating Pill Composer
+   Chat Main Panel with Fixed Header & Frozen Bottom Pill Composer
    -------------------------------------------------------------------------- */
 .chat-panel {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100vh;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
   position: relative;
   background: var(--bg-canvas);
 }
 
 .chat-header {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
+  position: relative;
   z-index: 30;
   display: flex;
   align-items: center;
@@ -1247,11 +1265,13 @@
 
 .chat-messages {
   flex: 1;
-  padding: 24px 28px 120px; /* bottom padding so messages don't hide under floating pill */
+  min-height: 0;
+  padding: 24px 28px 150px;
   display: flex;
   flex-direction: column;
   gap: 20px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .message-row {
@@ -1263,21 +1283,21 @@
 }
 
 /* --------------------------------------------------------------------------
-   Floating Pill Composer Bar at Bottom
+   Frozen Bottom Pill Composer Bar (Transparent)
    -------------------------------------------------------------------------- */
 .floating-composer-wrap {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 16px 24px 20px;
-  background: linear-gradient(to top, var(--bg-canvas) 65%, transparent 100%);
+  padding: 12px 24px 20px;
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
   z-index: 35;
-  pointer-events: none; /* allows clicking messages behind the gradient */
+  pointer-events: none;
 }
 
 .floating-composer-inner {
@@ -1298,15 +1318,15 @@
 .composer-pill {
   width: 100%;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
-  padding: 6px 8px 6px 12px;
-  background: var(--bg-glass-input);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border-glass);
-  border-radius: 9999px;
-  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--border-glass) inset;
+  padding: 8px 10px 8px 12px;
+  background: var(--bg-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--border-strong);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.14);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1350,14 +1370,22 @@
   flex: 1;
   border: none;
   background: transparent;
-  padding: 10px 6px;
+  padding: 6px 6px;
   color: var(--text-primary);
   font-size: 0.94rem;
   line-height: 1.45;
   outline: none;
-  min-height: 40px;
-  max-height: 120px;
+  height: calc(1.45em * 3 + 12px);
+  min-height: calc(1.45em * 3 + 12px);
+  max-height: calc(1.45em * 3 + 12px);
+  overflow-y: auto;
   resize: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.pill-input::-webkit-scrollbar {
+  display: none;
 }
 
 .pill-input::placeholder {
@@ -1404,24 +1432,53 @@
 @media (max-width: 960px) {
   .hero-section {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 32px;
   }
 
   .feature-grid {
     grid-template-columns: 1fr;
   }
 
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 9, 14, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 38;
+  }
+
   .chat-sidebar {
-    position: absolute;
+    position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    width: min(86vw, 320px);
+    height: 100%;
+    z-index: 45;
+    margin-left: 0;
+    transform: translateX(0);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+  }
+
+  .chat-sidebar.collapsed {
+    margin-left: 0;
+    transform: translateX(-105%);
+    opacity: 0;
+    pointer-events: none;
   }
 
   .topbar-container {
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 14px;
+  }
+
+  .chat-header {
+    padding: 12px 16px;
+    gap: 10px;
+    flex-wrap: wrap;
   }
 
   .message-bubble {
@@ -1429,7 +1486,7 @@
   }
 
   .floating-composer-wrap {
-    padding: 12px 14px 16px;
+    padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -2215,4 +2272,332 @@
   padding: 10px 12px;
   overflow-x: auto;
   font-size: 0.78rem;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile & Touch Ergonomics
+   -------------------------------------------------------------------------- */
+@media (hover: none), (max-width: 768px) {
+  .bot-hover-actions {
+    position: static;
+    opacity: 1;
+    pointer-events: auto;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+  }
+
+  .bot-meta-badges {
+    padding-right: 0;
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-shell {
+    padding: 0 14px 48px;
+  }
+
+  .topbar-container {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 6px 0 2px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-section {
+    padding: 24px 0 36px;
+    gap: 24px;
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(1.75rem, 7vw, 2.3rem);
+  }
+
+  .hero-copy p {
+    font-size: 0.94rem;
+    margin-bottom: 22px;
+  }
+
+  .action-row {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+
+  .stats-grid {
+    gap: 12px;
+    padding-top: 18px;
+  }
+
+  .stat-value {
+    font-size: 1.25rem;
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+  }
+
+  .scientific-panel {
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+
+  .panel-top-hud,
+  .landed-cost-banner {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .landed-cost-value {
+    font-size: 1.25rem;
+  }
+
+  .benchmark-table th,
+  .benchmark-table td {
+    padding: 12px;
+    font-size: 0.8rem;
+  }
+
+  .home-footer {
+    margin-top: 40px;
+    padding-top: 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .home-footer-links {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  /* Mobile Chat Workspace */
+  .chat-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .header-left-group {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .chat-header-title {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .chat-header-title .eyebrow,
+  .active-chat-pill,
+  .header-signout-btn {
+    display: none;
+  }
+
+  .chat-header-title h2 {
+    font-size: 0.96rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+
+  .open-sidebar-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .chat-header-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .chat-header-actions::-webkit-scrollbar {
+    display: none;
+  }
+
+  .engine-mode-toggle {
+    flex-shrink: 0;
+  }
+
+  .engine-mode-btn {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+
+  .chat-header-actions .small-button {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.74rem;
+    flex-shrink: 0;
+  }
+
+  .chat-messages {
+    padding: 14px 12px 144px;
+    gap: 14px;
+  }
+
+  .message-bubble {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .user-bubble {
+    max-width: 88%;
+    padding: 10px 14px;
+  }
+
+  .bot-bubble {
+    width: 100%;
+    padding: 12px 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .bot-table-wrap {
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  .bot-markdown-table {
+    font-size: 0.74rem;
+  }
+
+  .floating-composer-wrap {
+    padding: 8px 10px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .composer-pill {
+    padding: 8px 8px 8px 10px;
+    gap: 6px;
+    border-radius: 24px;
+  }
+
+  .pill-input {
+    font-size: 16px;
+    height: calc(1.45em * 3 + 12px);
+    min-height: calc(1.45em * 3 + 12px);
+    max-height: calc(1.45em * 3 + 12px);
+    padding: 6px 4px;
+  }
+
+  .pill-action-btn,
+  .pill-send-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .chat-empty-state {
+    padding: 24px 12px;
+    gap: 12px;
+  }
+
+  .chat-empty-state h3 {
+    font-size: 1.15rem;
+  }
+
+  .chat-empty-state p {
+    font-size: 0.86rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-page {
+    min-height: 100dvh;
+    padding: 16px 12px;
+  }
+
+  .auth-card {
+    padding: 24px 18px;
+    border-radius: 16px;
+  }
+
+  .auth-card h1 {
+    font-size: 1.45rem;
+  }
+
+  .auth-form input,
+  .auth-form textarea {
+    font-size: 16px;
+  }
+
+  .form-options {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .modal-content {
+    max-height: 92dvh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+  }
+
+  .modal-header {
+    padding: 16px 16px 12px;
+  }
+
+  .modal-body {
+    padding: 14px 16px;
+    max-height: none;
+    flex: 1;
+  }
+
+  .calc-flex-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .calc-inputs-grid input,
+  .calc-inputs-grid select {
+    font-size: 16px;
+  }
+
+  .modal-footer {
+    padding: 12px 16px;
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .modal-footer button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-tag {
+    display: none;
+  }
+
+  .action-row > a {
+    width: 100%;
+  }
+
+  .telemetry-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
 }

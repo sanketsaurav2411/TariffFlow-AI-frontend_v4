@@ -100,7 +100,7 @@ function LoginPage({ onLogin, isLoggedIn }) {
         setShowRedirectOption(true)
       } else if (err?.code === 'auth/unauthorized-domain') {
         setError(
-          'Google Sign-In is restricted on temporary Quick Tunnel demo URLs. Please sign in using the Demo Credentials below (demo@example.com / Demo@123).'
+          'Google Sign-In is restricted on this domain. Please sign in using your email and password.'
         )
       } else {
         setShowRedirectOption(true)
@@ -244,7 +244,7 @@ function LoginPage({ onLogin, isLoggedIn }) {
               name="email"
               value={formData.email}
               onChange={handleChange}
-              placeholder="demo@example.com"
+              placeholder="you@company.com"
               autoComplete="email"
               aria-invalid={Boolean(error)}
               disabled={isSubmitting || isGoogleLoading}
@@ -275,7 +275,7 @@ function LoginPage({ onLogin, isLoggedIn }) {
               className="forgot-password-link"
               onClick={(e) => {
                 e.preventDefault()
-                setError('Please contact your administrator or use the demo credentials below.')
+                setError('Please contact your administrator to reset your password.')
               }}
             >
               Forgot password?
@@ -291,12 +291,6 @@ function LoginPage({ onLogin, isLoggedIn }) {
             {isSubmitting ? LOGIN_COPY.submittingLabel : LOGIN_COPY.submitLabel}
           </button>
         </form>
-
-        <div className="demo-box">
-          <strong>Demo Credentials</strong>
-          <span>Email: demo@example.com</span>
-          <span>Password: Demo@123</span>
-        </div>
 
         <p className="login-footer">
           Return to <Link to={ROUTES.home}>Home</Link>

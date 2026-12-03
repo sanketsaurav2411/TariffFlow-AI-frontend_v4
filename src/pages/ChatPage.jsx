@@ -2,21 +2,20 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CHAT_STORAGE_PREFIX, ROUTES } from '../config/appConfig'
 import { CHAT_COPY, CHAT_FILE_ACCEPT } from '../config/chatConfig'
-import { initialMessages, quickPrompts } from '../data/chatData'
+import { quickPrompts } from '../data/chatData'
 import { resetChatSession, sendChatMessage } from '../services/chatApi'
 import ThemeToggle from '../components/ThemeToggle'
 import ChatMessageBubble from '../components/ChatMessageBubble'
 import TariffCalculatorModal from '../components/TariffCalculatorModal'
 
 const createLocalId = (prefix) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`
-const DEFAULT_CONV_ID = 'session-initial'
 
 function getInitialConversations(storageKey) {
   try {
     const raw = localStorage.getItem(storageKey)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) {
+      if (Array.isArray(parsed)) {
         return parsed
       }
     }
@@ -24,18 +23,7 @@ function getInitialConversations(storageKey) {
     // Ignore storage read error
   }
 
-  return [
-    {
-      id: DEFAULT_CONV_ID,
-      title: 'Customs & Tariff Guidance',
-      lastMessage: initialMessages[0]?.text || 'Trade inquiry session',
-      messages: initialMessages,
-      engineMode: 'agent',
-      activeProfile: null,
-      lastClassification: null,
-      updatedAt: new Date().toISOString(),
-    },
-  ]
+  return []
 }
 
 function ChatPage({ user, authToken, onLogout }) {
@@ -50,29 +38,19 @@ function ChatPage({ user, authToken, onLogout }) {
   )
 
   const [conversations, setConversations] = useState(() => getInitialConversations(storageKey))
-  const [activeConversationId, setActiveConversationId] = useState(() => {
-    const initial = getInitialConversations(storageKey)
-    return initial[0]?.id || ''
-  })
-  const [activeTitle, setActiveTitle] = useState(() => {
-    const initial = getInitialConversations(storageKey)
-    return initial[0]?.title || 'Customs & Tariff Guidance'
-  })
-  const [messages, setMessages] = useState(() => {
-    const initial = getInitialConversations(storageKey)
-    return initial[0]?.messages || initialMessages
-  })
-  const [engineMode, setEngineMode] = useState(() => {
-    const initial = getInitialConversations(storageKey)
-    return initial[0]?.engineMode || 'agent'
-  })
+  const [activeConversationId, setActiveConversationId] = useState('')
+  const [activeTitle, setActiveTitle] = useState('New Inquiry')
+  const [messages, setMessages] = useState([])
+  const [engineMode, setEngineMode] = useState('agent')
 
   const [draft, setDraft] = useState('')
   const [selectedFiles, setSelectedFiles] = useState([])
   const [isSending, setIsSending] = useState(false)
 
   // Extra UI Controls (Collapsible Sidebar, Calculator, Search, Rename)
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 960 : false
+  )
   const [isCalcOpen, setIsCalcOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [editingConvId, setEditingConvId] = useState(null)
@@ -103,12 +81,22 @@ function ChatPage({ user, authToken, onLogout }) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isSending])
 
+  const closeSidebarOnMobile = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 960) {
+      setIsSidebarCollapsed(true)
+    }
+  }
+
   const handleSelectConversation = (conv) => {
-    if (conv.id === activeConversationId || isSending) return
+    if (conv.id === activeConversationId || isSending) {
+      closeSidebarOnMobile()
+      return
+    }
     setActiveConversationId(conv.id)
     setActiveTitle(conv.title)
     setMessages(conv.messages || [])
     setEngineMode(conv.engineMode || 'agent')
+    closeSidebarOnMobile()
   }
 
   const handleNewChat = () => {
@@ -121,6 +109,7 @@ function ChatPage({ user, authToken, onLogout }) {
     if (fileInputRef.current) {
       fileInputRef.current.value = ''
     }
+    closeSidebarOnMobile()
   }
 
   const handleDeleteConversation = (e, convId) => {
@@ -361,6 +350,14 @@ function ChatPage({ user, authToken, onLogout }) {
 
   return (
     <div className="chat-layout">
+      {!isSidebarCollapsed && (
+        <div
+          className="sidebar-backdrop"
+          onClick={() => setIsSidebarCollapsed(true)}
+          aria-hidden="true"
+        />
+      )}
+
       {/* Sidebar: Navigation, Profile, Chat History, Memory, Suggested Prompts */}
       <aside className={`chat-sidebar ${isSidebarCollapsed ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
@@ -531,7 +528,10 @@ function ChatPage({ user, authToken, onLogout }) {
                   key={prompt}
                   type="button"
                   className="quick-prompt-btn"
-                  onClick={() => setDraft(prompt)}
+                  onClick={() => {
+                    setDraft(prompt)
+                    closeSidebarOnMobile()
+                  }}
                 >
                   {prompt}
                 </button>
@@ -603,7 +603,7 @@ function ChatPage({ user, authToken, onLogout }) {
 
             <button
               type="button"
-              className="secondary-button small-button"
+              className="secondary-button small-button header-calc-btn"
               onClick={() => setIsCalcOpen(true)}
               title="Open Landed Duty Estimator"
             >
@@ -613,7 +613,7 @@ function ChatPage({ user, authToken, onLogout }) {
             {messages.length > 0 && (
               <button
                 type="button"
-                className="secondary-button small-button"
+                className="secondary-button small-button header-export-btn"
                 onClick={handleExportTranscript}
                 title="Export chat transcript as Markdown"
               >
@@ -623,7 +623,11 @@ function ChatPage({ user, authToken, onLogout }) {
 
             <ThemeToggle />
 
-            <button type="button" className="secondary-button small-button" onClick={handleLogout}>
+            <button
+              type="button"
+              className="secondary-button small-button header-signout-btn"
+              onClick={handleLogout}
+            >
               Sign Out
             </button>
           </div>
@@ -751,7 +755,7 @@ function ChatPage({ user, authToken, onLogout }) {
                     handleSend()
                   }
                 }}
-                rows={1}
+                rows={3}
                 placeholder={CHAT_COPY.composerPlaceholder}
                 disabled={isSending}
               />
